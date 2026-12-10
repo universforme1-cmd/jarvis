@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # Genere data.json pour JARVIS (meme format que le snapshot embarque).
-import json, urllib.request, datetime
+import json, urllib.request, urllib.parse, datetime
 
-TICKERS = ['MA','MSFT','BKNG','EME','ASML','LRCX','CGNX','EXPE','AGX']
+TICKERS = ['MA','MSFT','BKNG','EME','ASML','LRCX','CGNX','EXPE','AGX','STX','^GSPC','^IXIC']
 out = {'as_of': datetime.datetime.now(datetime.timezone.utc).isoformat(),
        'source': 'Yahoo Finance chart API via GitHub Actions',
        'series': {}, 'quotes': {}}
 for t in TICKERS:
-    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=2y&interval=1d'
+    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(t, safe="")}?range=2y&interval=1d'
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
     d = json.load(urllib.request.urlopen(req, timeout=30))
     r = d['chart']['result'][0]; meta = r['meta']
