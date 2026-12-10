@@ -2,7 +2,7 @@
 # Genere data.json pour JARVIS (meme format que le snapshot embarque).
 import json, urllib.request, datetime
 
-TICKERS = ['MA','MSFT','BKNG','EME','ASML','LRCX','CGNX','EXPE']
+TICKERS = ['MA','MSFT','BKNG','EME','ASML','LRCX','CGNX','EXPE','AGX']
 out = {'as_of': datetime.datetime.now(datetime.timezone.utc).isoformat(),
        'source': 'Yahoo Finance chart API via GitHub Actions',
        'series': {}, 'quotes': {}}
