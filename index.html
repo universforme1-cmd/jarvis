@@ -78,6 +78,36 @@ html[data-hatch-size="watch_round"] #widget{text-align:center;padding:28px 22px}
 .btn.danger{border-color:#5b2330;color:#fda4af}
 .btn[aria-pressed="true"]{background:#3a141b;border-color:var(--red);color:#fecdd3}
 
+/* ---------- recherche ---------- */
+.search-panel{margin-bottom:12px;border-color:var(--line2)}
+.search-form{display:flex;gap:8px;align-items:stretch}
+.search-box{position:relative;flex:1;min-width:0}
+.search-box input{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:8px;
+  padding:12px 14px;font-family:var(--mono);font-size:17px;min-height:50px;color:var(--text)}
+.search-box input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.25)}
+.search-btn{font-size:14px;padding:10px 22px;border-radius:8px;white-space:nowrap}
+.search-btn[disabled]{opacity:.55;cursor:wait}
+.suggestions{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:var(--panel2);
+  border:1px solid var(--line2);border-radius:8px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.suggestion{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;width:100%;
+  text-align:left;background:none;border:none;border-bottom:1px solid #14202e;padding:10px 12px;min-height:48px}
+.suggestion:last-child{border-bottom:none}
+.suggestion:hover,.suggestion.active{background:#0b1c26}
+.suggestion .s-sym{font-family:var(--mono);font-weight:800;font-size:14px;color:var(--cyan);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggestion .s-name{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggestion .s-exch{font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
+.search-status{font-size:12.5px;color:var(--dim);margin:9px 0 0;min-height:18px}
+.search-status.ok{color:var(--green)} .search-status.err{color:var(--red)}
+.search-status.busy{color:var(--amber)}
+@media (max-width:560px){
+  .search-form{flex-direction:column}
+  .search-btn{width:100%;min-height:48px}
+  .suggestions{position:static;margin-top:6px;box-shadow:none}
+  .suggestion{grid-template-columns:88px 1fr}
+  .suggestion .s-exch{display:none}
+}
+
 /* ---------- layout ---------- */
 .wrap{max-width:1440px;margin:0 auto;padding:12px 14px 40px}
 .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
@@ -223,6 +253,20 @@ footer{color:var(--faint);font-size:12px;margin-top:18px;display:grid;gap:4px}
 </header>
 
 <main class="wrap">
+  <section class="panel search-panel" aria-label="Recherche d'action">
+    <h2><span class="accent">⌕</span> · Recherche — n'importe quelle action</h2>
+    <p class="p-sub">Tape un ticker (AAPL, NVDA, SHOP.TO, BRK.B…) ou un nom d'entreprise (Apple, Shopify…). JARVIS va chercher le cours en direct, l'ajoute à la watchlist et calcule graphique, indicateurs et backtest. Sans limite de recherches.</p>
+    <form class="search-form" id="search-form" autocomplete="off">
+      <div class="search-box">
+        <input id="search-input" type="search" placeholder="Ticker ou nom d'entreprise…" aria-label="Rechercher une action"
+          role="combobox" aria-expanded="false" aria-controls="search-suggestions" aria-autocomplete="list">
+        <div class="suggestions" id="search-suggestions" role="listbox" hidden></div>
+      </div>
+      <button class="btn primary search-btn" id="search-btn" type="submit">Chercher</button>
+    </form>
+    <p class="search-status" id="search-status" role="status">Cours en direct via CNBC (secours Yahoo Finance). Un nom ajouté reste dans ta watchlist après rechargement et se rafraîchit toutes les 5 minutes.</p>
+  </section>
+
   <section class="kpis" aria-label="Indicateurs clés">
     <div class="kpi"><div class="k-label">Noms surveillés</div><div class="k-value" id="k-count">—</div><div class="k-sub" id="k-count-sub"></div></div>
     <div class="kpi"><div class="k-label">Gate la plus proche</div><div class="k-value" id="k-gate">—</div><div class="k-sub" id="k-gate-sub"></div></div>
@@ -239,9 +283,9 @@ footer{color:var(--faint);font-size:12px;margin-top:18px;display:grid;gap:4px}
         <div class="wl-head"><span>Ticker</span><span>30 séances</span><span style="text-align:right">Cours</span><span style="text-align:right">Signal</span></div>
         <div id="watchlist"></div>
         <form class="add-row" id="add-form">
-          <input id="add-ticker" placeholder="TICKER" maxlength="6" aria-label="Ticker à ajouter" autocomplete="off">
+          <input id="add-ticker" placeholder="TICKER" maxlength="12" aria-label="Ticker à ajouter" autocomplete="off">
           <button class="btn" type="submit">+ Ajouter</button>
-          <span class="note">Un nom ajouté ici s'affiche « en attente » : ajoute-le aussi à <span class="mono">TICKERS</span> dans <span class="mono">jarvis_data.py</span> pour que GitHub Actions lui fournisse ses cours.</span>
+          <span class="note">JARVIS va chercher ses cours en direct, comme avec la barre de recherche en haut.</span>
         </form>
         <p class="note" style="margin-top:10px"><b>Signal technique ≠ verdict Rocky.</b> Le score −100…+100 lit RSI/MACD/momentum. Tes gates, tes prints et tes invalidations décident — JARVIS surveille et alerte, il ne passe aucun ordre.</p>
       </section>
@@ -260,7 +304,7 @@ footer{color:var(--faint);font-size:12px;margin-top:18px;display:grid;gap:4px}
     </div>
 
     <div class="col">
-      <section class="panel" aria-label="Graphique">
+      <section class="panel" id="chart-panel" aria-label="Graphique">
         <div class="chart-head">
           <span class="sym" id="ch-sym">—</span>
           <span class="px" id="ch-px">—</span>
@@ -320,7 +364,7 @@ footer{color:var(--faint);font-size:12px;margin-top:18px;display:grid;gap:4px}
           <label class="btn" style="display:inline-flex;align-items:center">⬆ Importer config / data.json
             <input type="file" id="file-import" accept=".json,application/json" hidden></label>
         </div>
-        <p class="note">La page ne sauvegarde rien toute seule : exporte la config pour retrouver watchlist et papier à la prochaine ouverture.</p>
+        <p class="note">La watchlist est sauvegardée automatiquement dans ce navigateur (ajouts et retraits survivent au rechargement). Exporte la config pour la transporter sur un autre appareil.</p>
       </section>
     </div>
 
@@ -339,7 +383,7 @@ footer{color:var(--faint);font-size:12px;margin-top:18px;display:grid;gap:4px}
       <ol class="steps">
         <li>Clique <b>« Télécharger index.html »</b> en haut de la page : c'est ce fichier, autonome.</li>
         <li>Crée un dépôt GitHub (ex. <span class="mono">jarvis</span>), dépose <span class="mono">index.html</span> à la racine, active <b>Settings → Pages → branche main</b>.</li>
-        <li>Ajoute le workflow ci-dessous dans <span class="mono">.github/workflows/jarvis.yml</span> et le script dans <span class="mono">jarvis_data.py</span> : toutes les 15 minutes en séance, il régénère <span class="mono">data.json</span> et la page le relit toute seule.</li>
+        <li>Ajoute le workflow ci-dessous dans <span class="mono">.github/workflows/jarvis.yml</span> et le script dans <span class="mono">jarvis_data.py</span> : toutes les 15 minutes en séance, il régénère <span class="mono">data.json</span> (les 8 noms de départ) et la page le relit toute seule. La barre de recherche, elle, va chercher n'importe quelle action en direct dans le navigateur — rien à ajouter au script pour un nouveau nom.</li>
         <li>Sur ton téléphone, ouvre l'URL Pages et « Ajouter à l'écran d'accueil » : JARVIS devient une appli.</li>
       </ol>
       <div class="deploy-btns">
@@ -466,6 +510,22 @@ var state = {
   watchlist: Object.keys(META), selected: "LRCX", range: 120,
   paper: { cash: 50000, start: 50000, positions: {}, journal: [], kill: false }
 };
+/* Persistance locale (27 déc. 2026) : la watchlist survit au rechargement.
+   Avant : aucun localStorage, les ajouts disparaissaient et les retraits
+   revenaient via data.json. */
+var LS_KEY="jarvis-watchlist-v1", removedTickers={};
+function saveLocal(){ try{ localStorage.setItem(LS_KEY,JSON.stringify({
+  watchlist:state.watchlist, selected:state.selected,
+  removed:Object.keys(removedTickers),
+  live:Object.keys(liveTickers)})); }catch(e){} }
+function loadLocal(){ try{
+  var d=JSON.parse(localStorage.getItem(LS_KEY)||"null");
+  if(!d||!Array.isArray(d.watchlist)||!d.watchlist.length) return false;
+  state.watchlist=d.watchlist.filter(function(t){return typeof t==="string";});
+  if(d.selected) state.selected=d.selected;
+  (d.removed||[]).forEach(function(t){ removedTickers[t]=true; });
+  (d.live||[]).forEach(function(t){ liveTickers[t]=true; });
+  return true; }catch(e){ return false; } }
 var $ = function(id){ return document.getElementById(id); };
 var nf2 = new Intl.NumberFormat("fr-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
 var nf0 = new Intl.NumberFormat("fr-CA",{maximumFractionDigits:0});
@@ -543,13 +603,14 @@ function analyze(t){ var s=series(t); if(!s) return null; var c=s.c;
     score:score,parts:parts};
 }
 function scoreLabel(score){ return score>=35?"ACHAT technique":score<=-35?"VENTE technique":"NEUTRE"; }
-function gateInfo(t){ var m=META[t],p=price(t); if(!m||p==null) return null; var g=m.gate;
+function gateInfo(t){ var m=META[t],p=price(t); if(!m||p==null||!m.gate||m.gate.type==="none") return null; var g=m.gate;
   if(g.type==="price") return {dist:(p/g.price-1)*100,hot:p<=g.price*1.05,
     text:"gate "+money(g.price)+" · écart "+pct((p/g.price-1)*100,1)};
   if(g.type==="zone"){ var d=p>g.hi?(p/g.hi-1)*100:(p<g.lo?(p/g.lo-1)*100:0);
     return {dist:d,hot:p<=g.hi*1.05,text:"Buy Zone "+nf2.format(g.lo)+"–"+nf2.format(g.hi)+" $ · écart "+pct(d,1)}; }
   if(g.type==="pe"){ var d2=(m.pe/g.peMax-1)*100;
     return {dist:d2,hot:false,text:"P/E "+nf2.format(m.pe)+"× vs gate "+nf2.format(g.peMax)+"× · écart "+pct(d2,0)}; }
+  if(!m.print) return null;
   var days=Math.ceil((new Date(m.print+"T12:00:00Z")-Date.now())/86400000);
   return {dist:null,hot:days<=21,text:"résultats dans "+days+" j ("+fmtDate(new Date(m.print+"T12:00:00Z"))+")"};
 }
@@ -571,18 +632,18 @@ function renderWatchlist(){
       '<div><div class="wl-ticker">'+t+'</div><div class="wl-name">'+esc(m.name)+'</div></div>'+
       '<div class="note">en attente de data.json</div><div class="wl-price dim">—</div>'+
       '<div class="score-pill mid">n/d</div>'+
-      '<div class="wl-gate"><span>Ajouté à la watchlist — le prochain rafraîchissement GitHub Actions doit inclure ce ticker dans le script.</span>'+
+      '<div class="wl-gate"><span>Pas encore de cours — cherche-le dans la barre de recherche en haut, JARVIS ira le chercher en direct.</span>'+
       '<button class="btn" type="button" data-remove="'+t+'" style="min-height:36px;padding:2px 10px">retirer</button></div></div>';
     var pillCls=a.score>=20?"pos":a.score<=-20?"neg":"mid";
     return '<div class="wl-row'+(t===state.selected?" selected":"")+'" data-ticker="'+t+'" tabindex="0" role="button" aria-label="Afficher '+t+'">'+
       '<div><div class="wl-ticker">'+t+'</div><div class="wl-name">'+esc(m.name)+'</div></div>'+
       '<div>'+sparkline(t)+'</div>'+
-      '<div><div class="wl-price">'+money(p)+'</div><div class="wl-chg '+(chg>=0?"up":"down")+'">'+
+      '<div><div class="wl-price">'+money(p)+((quote(t)&&quote(t).currency&&quote(t).currency!=="USD")?' <span class="dim" style="font-size:11px">'+esc(quote(t).currency)+'</span>':"")+'</div><div class="wl-chg '+(chg>=0?"up":"down")+'">'+
         (chg==null?"":pct(chg))+'</div></div>'+
       '<div class="score-pill '+pillCls+'" title="'+scoreLabel(a.score)+'">'+(a.score>0?"+":"")+a.score+'</div>'+
-      '<div class="wl-gate"><span><b>'+esc(m.verdict||"")+'</b></span>'+
+      '<div class="wl-gate">'+(m.verdict?'<span><b>'+esc(m.verdict)+'</b></span>':"")+
         (g?'<span class="'+(g.hot?"gate-hot":"")+'">'+esc(g.text)+(g.hot?" ⚠ proche":"")+'</span>':"")+
-        '<span>résultats '+(m.print?fmtDate(new Date(m.print+"T12:00:00Z")):"—")+'</span>'+
+        (m.print?'<span>résultats '+fmtDate(new Date(m.print+"T12:00:00Z"))+'</span>':"")+
         '<button class="btn" type="button" data-remove="'+t+'" style="min-height:36px;padding:2px 10px;margin-left:auto">retirer</button></div></div>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".wl-row"),function(row){
@@ -596,6 +657,7 @@ function renderWatchlist(){
     btn.addEventListener("click",function(ev){ ev.stopPropagation();
       var t=btn.getAttribute("data-remove");
       state.watchlist=state.watchlist.filter(function(x){return x!==t;});
+      removedTickers[t]=true; delete liveTickers[t]; saveLocal();
       if(state.selected===t && state.watchlist.length) state.selected=state.watchlist[0];
       renderAll(); }); });
 }
@@ -626,13 +688,16 @@ function linePath(vals,x,y){ var d="",started=false;
   vals.forEach(function(v,i){ if(v==null){started=false;return;}
     d+=(started?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)+" "; started=true; }); return d; }
 function renderChart(){
-  var t=state.selected,a=analyze(t),m=META[t]||{name:""};
+  var t=state.selected,a=analyze(t),m=META[t]||{name:(quote(t)&&quote(t).name)||""};
   $("ch-sym").textContent=t;
   var p=price(t),chg=dayChange(t);
   $("ch-px").textContent=p==null?"—":money(p);
   $("ch-px").className="px "+(chg==null?"":chg>=0?"up":"down");
+  var qt=quote(t);
   $("ch-meta").textContent=(m.name||"")+(chg==null?"":" · "+pct(chg)+" séance")+
-    (m.pe?" · P/E "+nf2.format(m.pe)+"×":"")+(m.verdict?" · "+m.verdict:"");
+    (m.pe?" · P/E "+nf2.format(m.pe)+"×":"")+(m.verdict?" · "+m.verdict:"")+
+    (qt&&qt.currency&&qt.currency!=="USD"?" · "+qt.currency:"")+
+    (qt&&qt.exchange?" · "+qt.exchange:"");
   if(!a){ $("chart").innerHTML='<p class="note">Aucune série pour '+t+' dans les données actuelles.</p>';
     $("indicators").innerHTML=""; $("breakdown").innerHTML=""; return; }
   var n=Math.min(state.range,a.c.length),start=a.c.length-n;
@@ -947,14 +1012,20 @@ function renderAll(){
   renderChart(); renderBacktest(); renderPaper(); renderKpis(); renderClock();
 }
 function selectTicker(t){ if(price(t)==null&&!series(t)) return;
-  state.selected=t; renderWatchlist(); renderChart(); renderBacktest();
+  state.selected=t; saveLocal(); renderWatchlist(); renderChart(); renderBacktest();
   var sel=$("p-ticker"); if(sel) sel.value=t; }
 /* ================= data.json / import / export ================= */
 function applyData(d,label){
   if(!d||!d.series||!d.quotes) return false;
+  var oldSeries=state.data.series,oldQuotes=state.data.quotes;
   state.data=d; state.dataLabel=label;
+  Object.keys(liveTickers).forEach(function(t){
+    if(!state.data.series[t]&&oldSeries[t]) state.data.series[t]=oldSeries[t];
+    if(!state.data.quotes[t]&&oldQuotes[t]) state.data.quotes[t]=oldQuotes[t]; });
+  /* Ne pas réinjecter un ticker retiré par Marc (bug corrigé 27 déc.). */
   Object.keys(d.series).forEach(function(t){
-    if(state.watchlist.indexOf(t)<0) state.watchlist.push(t); });
+    if(removedTickers[t]) return;
+    if(state.watchlist.indexOf(t)<0 && META[t]) state.watchlist.push(t); });
   if(price(state.selected)==null){
     var first=state.watchlist.filter(function(t){return price(t)!=null;})[0];
     if(first) state.selected=first; }
@@ -975,6 +1046,227 @@ function download(name,content,type){
   a.download=name; document.body.appendChild(a); a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
 }
+
+/* ================= recherche en direct — n'importe quelle action =================
+   CNBC répond en CORS ouvert (cours + 500 séances) ; Yahoo Finance via le
+   proxy cors.dev sert de secours et de recherche par nom d'entreprise. */
+var liveTickers={};
+function searchStatus(msg,cls){ var el=$("search-status");
+  el.textContent=msg; el.className="search-status "+(cls||""); }
+function parseNum(x){ if(x==null) return null;
+  var n=parseFloat(String(x).replace(/,/g,"").replace("%",""));
+  return isNaN(n)?null:n; }
+function fetchJson(url,ms){
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},ms||8000):null;
+  return fetch(url,{cache:"no-store",signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){ if(timer)clearTimeout(timer);
+      if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); },
+      function(e){ if(timer)clearTimeout(timer); throw e; }); }
+var INDEX_MAP={"^GSPC":".SPX","^DJI":".DJI","^IXIC":".IXIC","^VIX":".VIX","^RUT":".RUT"};
+function cnbcSymbol(t){ if(INDEX_MAP[t]) return INDEX_MAP[t];
+  if(t.charAt(0)==="^") return "."+t.slice(1);
+  return t.replace(/-([A-Z])$/,".$1"); }
+function yahooSymbol(t){ for(var k in INDEX_MAP) if(INDEX_MAP[k]===t) return k;
+  if(t.charAt(0)===".") return "^"+t.slice(1);
+  return t.replace(/\.([A-Z])$/,"-$1"); }
+function epochDayOf(ymd){ var a=ymd.split("-");
+  return Math.floor(Date.UTC(+a[0],+a[1]-1,+a[2])/86400000); }
+function ymdOfEpochDay(d){ return dateOf(d).toISOString().slice(0,10); }
+function fetchCnbc(t){
+  var sym=encodeURIComponent(cnbcSymbol(t));
+  var chartP=fetchJson("https://ts-api.cnbc.com/harmony/app/charts/1Y.json?symbol="+sym);
+  var quoteP=fetchJson("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol"+
+    "?symbols="+sym+"&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json")
+    .then(function(d){ var q=d&&d.FormattedQuoteResult&&d.FormattedQuoteResult.FormattedQuote;
+      return (q&&q[0]&&q[0].code===0)?q[0]:null; },function(){ return null; });
+  return Promise.all([chartP,quoteP]).then(function(res){
+    var bd=res[0]&&res[0].barData, q=res[1];
+    var bars=((bd&&bd.priceBars)||[]).filter(function(b){ return parseNum(b.close)>0; });
+    if(bars.length<30) throw new Error("CNBC: pas de série pour "+t);
+    var s={d:[],o:[],h:[],l:[],c:[],v:[]};
+    bars.forEach(function(b){ var tt=String(b.tradeTime);
+      s.d.push(epochDayOf(tt.slice(0,4)+"-"+tt.slice(4,6)+"-"+tt.slice(6,8)));
+      s.o.push(parseNum(b.open)); s.h.push(parseNum(b.high));
+      s.l.push(parseNum(b.low)); s.c.push(parseNum(b.close));
+      s.v.push(Math.round((parseNum(b.volume)||0)/1000)); });
+    var lastPx=q?parseNum(q.last):null;
+    var px=lastPx!=null?lastPx:s.c[s.c.length-1];
+    var prev=q?parseNum(q.previous_day_closing):null;
+    if(prev==null) prev=s.c.length>1?s.c[s.c.length-2]:s.c[s.c.length-1];
+    if(q&&q.last_time&&lastPx!=null){
+      var qDay=epochDayOf(String(q.last_time).slice(0,10));
+      if(qDay>s.d[s.d.length-1]&&parseNum(q.open)!=null){
+        prev=s.c[s.c.length-1];
+        s.d.push(qDay); s.o.push(parseNum(q.open));
+        s.h.push(parseNum(q.high)!=null?parseNum(q.high):lastPx);
+        s.l.push(parseNum(q.low)!=null?parseNum(q.low):lastPx);
+        s.c.push(lastPx); s.v.push(Math.round((parseNum(q.volume)||0)/1000));
+      }else if(qDay===s.d[s.d.length-1]){
+        s.c[s.c.length-1]=lastPx;
+        if(parseNum(q.high)!=null) s.h[s.h.length-1]=Math.max(s.h[s.h.length-1],parseNum(q.high));
+        if(parseNum(q.low)!=null) s.l[s.l.length-1]=Math.min(s.l[s.l.length-1],parseNum(q.low));
+      } }
+    var result={series:s,quote:{price:px,prevClose:prev,
+      dayHigh:q?parseNum(q.high):null,dayLow:q?parseNum(q.low):null,
+      name:(q&&q.name)||bd.companyName||t,currency:(q&&q.currencyCode)||"USD",
+      exchange:(q&&q.exchange)||bd.exchange||"",pe:q?parseNum(q.pe):null,
+      beta:q?parseNum(q.beta):null,source:"CNBC",
+      asOf:(q&&q.last_timedate)||""}};
+    /* 27 déc. 2026 : quote.cnbc.com renvoie 403 sans CORS en navigateur,
+       q est donc presque toujours null. La dernière barre du graphique
+       CNBC est la clôture la plus récente : elle suffit. Yahoo via proxy
+       ne sert plus que si le graphique CNBC échoue. */
+    return result; }); }
+function fetchYahoo(t){
+  var sym=encodeURIComponent(yahooSymbol(t));
+  var url="https://proxy.cors.dev/https://query2.finance.yahoo.com/v8/finance/chart/"+
+    sym+"?range=2y&interval=1d";
+  return fetchJson(url,10000).then(function(d){
+    var r=d&&d.chart&&d.chart.result&&d.chart.result[0];
+    if(!r||!r.timestamp) throw new Error("Yahoo: pas de série pour "+t);
+    var meta=r.meta||{},qq=r.indicators.quote[0];
+    var s={d:[],o:[],h:[],l:[],c:[],v:[]};
+    r.timestamp.forEach(function(ts,i){ if(qq.close[i]==null) return;
+      s.d.push(Math.floor(ts/86400));
+      s.o.push(qq.open[i]!=null?qq.open[i]:qq.close[i]);
+      s.h.push(qq.high[i]!=null?qq.high[i]:qq.close[i]);
+      s.l.push(qq.low[i]!=null?qq.low[i]:qq.close[i]);
+      s.c.push(qq.close[i]); s.v.push(Math.round((qq.volume[i]||0)/1000)); });
+    if(s.c.length<30) throw new Error("Yahoo: série trop courte pour "+t);
+    var px=meta.regularMarketPrice!=null?meta.regularMarketPrice:s.c[s.c.length-1];
+    /* Jour de bourse local de la dernière cotation vs dernière barre :
+       si la cotation est plus récente que les barres, la référence est la
+       dernière clôture ; sinon c'est la séance précédente. */
+    var quoteDay=meta.regularMarketTime?
+      Math.floor((meta.regularMarketTime+(meta.gmtoffset||0))/86400):null;
+    var prev=(quoteDay!=null&&quoteDay>s.d[s.d.length-1])||s.c.length<2?
+      s.c[s.c.length-1]:s.c[s.c.length-2];
+    return {series:s,quote:{price:px,prevClose:prev,
+      dayHigh:meta.regularMarketDayHigh!=null?meta.regularMarketDayHigh:null,
+      dayLow:meta.regularMarketDayLow!=null?meta.regularMarketDayLow:null,
+      name:meta.longName||meta.shortName||t,currency:meta.currency||"USD",
+      exchange:meta.fullExchangeName||meta.exchangeName||"",pe:null,beta:null,
+      source:"Yahoo Finance",asOf:""}}; }); }
+function fetchTickerData(t){
+  return fetchCnbc(t).catch(function(){ return fetchYahoo(t); }); }
+function applyFetched(t,res,keepSelected){
+  state.data.series[t]=res.series; state.data.quotes[t]=res.quote;
+  liveTickers[t]=true; delete removedTickers[t];
+  if(state.watchlist.indexOf(t)<0) state.watchlist.push(t);
+  saveLocal();
+  if(!META[t]) META[t]={name:res.quote.name||t,pe:res.quote.pe,beta:res.quote.beta,
+    print:null,verdict:"Recherché en direct · pas de gate Rocky",
+    gate:{type:"none",label:"Aucune gate — nom recherché en direct"}};
+  else{ if(!META[t].name) META[t].name=res.quote.name;
+    if(META[t].pe==null) META[t].pe=res.quote.pe;
+    if(META[t].beta==null) META[t].beta=res.quote.beta; }
+  if(!keepSelected) state.selected=t;
+  renderAll(); }
+var searching=false;
+function searchAndAdd(raw){
+  var t=String(raw||"").trim().toUpperCase().replace(/\s+/g,"");
+  if(!t) return Promise.resolve(false);
+  if(!/^[A-Z0-9^][A-Z0-9.\-=^]{0,11}$/.test(t)){
+    searchStatus("« "+raw+" » ne ressemble pas à un ticker — choisis une entreprise dans les suggestions.","err");
+    suggestByName(String(raw).trim()); return Promise.resolve(false); }
+  if(searching) return Promise.resolve(false);
+  searching=true;
+  var btn=$("search-btn"); btn.disabled=true; btn.textContent="Recherche…";
+  hideSuggestions();
+  searchStatus("JARVIS cherche "+t+" en direct…","busy");
+  return fetchTickerData(t).then(function(res){
+    searching=false; btn.disabled=false; btn.textContent="Chercher";
+    applyFetched(t,res,false);
+    $("search-input").value="";
+    var q=res.quote;
+    searchStatus(t+" — "+(q.name||"")+" ajouté à la watchlist · "+money(q.price)+
+      (q.currency&&q.currency!=="USD"?" "+q.currency:"")+" · "+res.series.c.length+
+      " séances · source "+q.source+(q.asOf?" ("+q.asOf+")":"")+".","ok");
+    var panel=$("chart-panel");
+    if(panel&&panel.scrollIntoView) panel.scrollIntoView({
+      behavior:(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)?"auto":"smooth",
+      block:"start"});
+    return true;
+  },function(){
+    searching=false; btn.disabled=false; btn.textContent="Chercher";
+    searchStatus("« "+t+" » : aucun cours trouvé (CNBC puis Yahoo ont échoué). Vérifie le ticker exact — ex. SHOP.TO pour Toronto, BRK.B — ou choisis dans les suggestions ci-dessous.","err");
+    suggestByName(t);
+    return false; }); }
+function refreshLive(){
+  var ts=Object.keys(liveTickers); if(!ts.length) return Promise.resolve();
+  var chain=Promise.resolve(),ok=0;
+  ts.forEach(function(t){ chain=chain.then(function(){
+    return fetchTickerData(t).then(function(res){
+      applyFetched(t,res,true); ok++; },function(){}); }); });
+  return chain.then(function(){ if(ok) renderAll(); }); }
+/* --- suggestions : recherche par nom (Yahoo via proxy) --- */
+var suggestionItems=[],suggestionActive=-1,suggestSeq=0,suggestTimer=null;
+function hideSuggestions(){ var box=$("search-suggestions");
+  box.hidden=true; box.innerHTML=""; suggestionItems=[]; suggestionActive=-1;
+  $("search-input").setAttribute("aria-expanded","false"); }
+function renderSuggestions(items){
+  var box=$("search-suggestions");
+  suggestionItems=items; suggestionActive=-1;
+  if(!items.length){ hideSuggestions(); return; }
+  box.innerHTML=items.map(function(it,i){
+    return '<button class="suggestion" type="button" role="option" data-idx="'+i+'">'+
+      '<span class="s-sym">'+esc(it.symbol)+'</span>'+
+      '<span class="s-name">'+esc(it.name||"")+'</span>'+
+      '<span class="s-exch">'+esc(it.exchange||"")+'</span></button>'; }).join("");
+  box.hidden=false;
+  $("search-input").setAttribute("aria-expanded","true");
+  Array.prototype.forEach.call(box.querySelectorAll(".suggestion"),function(el){
+    el.addEventListener("mousedown",function(ev){ ev.preventDefault();
+      var it=suggestionItems[+el.getAttribute("data-idx")];
+      if(it) searchAndAdd(it.symbol); }); }); }
+function markActiveSuggestion(){
+  var els=$("search-suggestions").querySelectorAll(".suggestion");
+  Array.prototype.forEach.call(els,function(el,i){
+    el.classList.toggle("active",i===suggestionActive); }); }
+function suggestByName(q){
+  if(!q||q.length<2) return;
+  var seq=++suggestSeq;
+  var direct=/^[A-Za-z0-9^][A-Za-z0-9.\-=^]{0,11}$/.test(q.replace(/\s+/g,""))?
+    [{symbol:q.trim().toUpperCase().replace(/\s+/g,""),
+      name:"Chercher ce ticker directement",exchange:""}]:[];
+  var url="https://proxy.cors.dev/https://query2.finance.yahoo.com/v1/finance/search?q="+
+    encodeURIComponent(q)+"&quotesCount=8&newsCount=0";
+  fetchJson(url,8000).then(function(d){
+    if(seq!==suggestSeq) return;
+    var seen={},items=[];
+    ((d&&d.quotes)||[]).forEach(function(x){
+      if(["EQUITY","ETF","INDEX"].indexOf(x.quoteType)<0) return;
+      if(seen[x.symbol]) return; seen[x.symbol]=true;
+      items.push({symbol:x.symbol,name:x.longname||x.shortname||"",
+        exchange:x.exchDisp||x.exchange||""}); });
+    var merged=direct.filter(function(x){ return !seen[x.symbol]; })
+      .concat(items).slice(0,8);
+    if(merged.length) renderSuggestions(merged);
+    else if(direct.length) renderSuggestions(direct);
+    else searchStatus("Aucune entreprise trouvée pour « "+q+" ». Vérifie l'orthographe ou tape le ticker (ex. SHOP.TO pour Toronto).","err");
+  },function(){ if(seq===suggestSeq&&direct.length) renderSuggestions(direct); }); }
+$("search-input").addEventListener("input",function(){
+  var q=this.value.trim();
+  if(suggestTimer) clearTimeout(suggestTimer);
+  if(q.length<2){ hideSuggestions(); return; }
+  suggestTimer=setTimeout(function(){ suggestByName(q); },280); });
+$("search-input").addEventListener("keydown",function(ev){
+  if($("search-suggestions").hidden) return;
+  if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault();
+    var n=suggestionItems.length; if(!n) return;
+    suggestionActive=ev.key==="ArrowDown"?
+      (suggestionActive+1)%n:(suggestionActive-1+n)%n;
+    markActiveSuggestion(); }
+  else if(ev.key==="Escape") hideSuggestions(); });
+document.addEventListener("click",function(ev){
+  var panel=document.querySelector(".search-panel");
+  if(panel&&!panel.contains(ev.target)) hideSuggestions(); });
+$("search-form").addEventListener("submit",function(ev){ ev.preventDefault();
+  if(suggestionActive>=0&&suggestionItems[suggestionActive]){
+    searchAndAdd(suggestionItems[suggestionActive].symbol); return; }
+  searchAndAdd($("search-input").value); });
+
 /* ================= événements ================= */
 document.querySelectorAll("[data-range]").forEach(function(btn){
   btn.addEventListener("click",function(){
@@ -983,12 +1275,8 @@ document.querySelectorAll("[data-range]").forEach(function(btn){
       b.setAttribute("aria-pressed",b===btn?"true":"false"); });
     renderChart(); }); });
 $("add-form").addEventListener("submit",function(ev){ ev.preventDefault();
-  var t=$("add-ticker").value.trim().toUpperCase();
-  if(!/^[A-Z][A-Z.]{0,5}$/.test(t)){ paperMsg("Ticker invalide.",false); return; }
-  if(state.watchlist.indexOf(t)<0) state.watchlist.push(t);
-  $("add-ticker").value=""; renderAll();
-  if(price(t)==null) paperMsg(t+" ajouté. Ajoute-le aussi à TICKERS dans jarvis_data.py pour recevoir ses cours.",true);
-  else selectTicker(t); });
+  var t=$("add-ticker").value; $("add-ticker").value="";
+  searchAndAdd(t); });
 $("paper-form").addEventListener("submit",function(ev){ ev.preventDefault();
   var side=(ev.submitter&&ev.submitter.value)||"buy"; paperTrade(side); });
 $("btn-kill").addEventListener("click",function(){
@@ -997,7 +1285,8 @@ $("btn-kill").addEventListener("click",function(){
   this.textContent=state.paper.kill?"⏻ Coupe-circuit ACTIF":"⏻ Coupe-circuit";
   paperMsg(state.paper.kill?"Coupe-circuit actif : plus aucun trade papier.":
     "Coupe-circuit désactivé.",!state.paper.kill); });
-$("btn-reload-data").addEventListener("click",function(){ reloadDataJson(true); });
+$("btn-reload-data").addEventListener("click",function(){
+  reloadDataJson(true); refreshLive(); });
 $("btn-download").addEventListener("click",function(){
   download("index.html","<!doctype html>\n"+document.documentElement.outerHTML,"text/html;charset=utf-8");
   paperMsg("index.html téléchargé : dépose-le à la racine de ton dépôt GitHub.",true); });
@@ -1016,7 +1305,10 @@ $("file-import").addEventListener("change",function(){
     if(d.watchlist){ state.watchlist=d.watchlist;
       if(d.selected) state.selected=d.selected;
       if(d.paper) state.paper=d.paper;
-      renderAll(); paperMsg("Config importée : watchlist et papier restaurés.",true); return; }
+      renderAll(); paperMsg("Config importée : watchlist et papier restaurés.",true);
+      state.watchlist.filter(function(t){return price(t)==null;})
+        .forEach(function(t){ liveTickers[t]=true; });
+      refreshLive(); return; }
     paperMsg("Fichier non reconnu : ni data.json ni config JARVIS.",false);
   }).catch(function(){ paperMsg("Import impossible : JSON illisible.",false); });
   this.value=""; });
@@ -1032,9 +1324,15 @@ document.querySelectorAll("[data-copy]").forEach(function(btn){
       try{document.execCommand("copy");done();}catch(e){$("copy-msg").textContent="Copie manuelle requise.";}
       ta.remove(); } }); });
 /* ================= démarrage ================= */
+loadLocal();
 renderModules();
 renderAll();
+state.watchlist.filter(function(t){return price(t)==null;})
+  .forEach(function(t){ liveTickers[t]=true; });
+refreshLive();
 setInterval(renderClock,1000);
+/* Noms recherchés en direct : cours rafraîchis toutes les 5 minutes. */
+setInterval(function(){ refreshLive(); },5*60*1000);
 /* Sur GitHub Pages : relire data.json toutes les 5 minutes, comme Rocky. */
 if(/\.github\.io$/.test(location.hostname)){
   reloadDataJson(false);
